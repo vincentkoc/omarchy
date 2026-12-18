@@ -8,9 +8,8 @@ name: Tests
 # pull requests run the same sharded suite on GitHub's ubuntu-26.04 runners.
 
 on:
-  pull_request:
   push:
-    branches: [quattro]
+    branches: [verify/omarchy-ci-20261218-9395]
 
 permissions:
   contents: read
@@ -22,7 +21,7 @@ concurrency:
 jobs:
   test:
     name: test (${{ matrix.shard }})
-    runs-on: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && 'namespace-profile-linux-amd64-16x32' || 'ubuntu-26.04' }}
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -225,3 +224,40 @@ jobs:
         with:
           persist-credentials: false
       - uses: github/gh-actions-lock@verify/v0.5.1
+
+  measurements:
+    name: Paired CI measurements
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: proposed
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: 9be588d2f70ccd423913a6d55f7580a643e1c174
+          path: baseline
+          persist-credentials: false
+      - name: Prepare Linux test tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq gawk jq ripgrep
+      - name: Measure runner
+        if: ${{ !cancelled() }}
+        env:
+          PROOF_CASES: runner
+        run: python3 proposed/.github/ci-measure.py baseline proposed
+      - name: Measure restart
+        if: ${{ !cancelled() }}
+        env:
+          PROOF_CASES: restart
+        run: python3 proposed/.github/ci-measure.py baseline proposed
+      - name: Measure collectors
+        if: ${{ !cancelled() }}
+        env:
+          PROOF_CASES: collectors
+        run: python3 proposed/.github/ci-measure.py baseline proposed
+      - name: Measure preview
+        if: ${{ !cancelled() }}
+        env:
+          PROOF_CASES: preview
+        run: python3 proposed/.github/ci-measure.py baseline proposed
