@@ -10,7 +10,7 @@ def put(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n")
 def git(*args):
     subprocess.run(["git", *args], cwd=root, check=True)
-langs = ["en", "de", "es", "el", "fr"]
+langs = ["en", "de", "es-MX", "el", "fr"]
 registry = json.loads((src / "default/i18n/locales.json").read_text())
 put(root / "default/i18n/locales.json", {code: registry[code] for code in langs})
 put(root / "default/i18n/en/cli.json", {"proof.greeting": "Hello"})
@@ -28,7 +28,7 @@ muse.write_text("""#!/usr/bin/env python3
 import json, sys
 from pathlib import Path
 prompt = Path(sys.argv[sys.argv.index("--prompt-file") + 1]).read_text()
-if "(es)." in prompt:
+if "(es-MX)." in prompt:
     sys.exit(1)
 print(json.dumps({"cli:proof.greeting": "Salut"}))
 """)

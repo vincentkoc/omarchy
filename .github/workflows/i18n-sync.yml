@@ -10,7 +10,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - locales: [de, es, el, fr]
+          - locales: [de, es-MX, el, fr]
             minutes: 180
     timeout-minutes: ${{ matrix.minutes }}
     env:
@@ -66,8 +66,8 @@ jobs:
       - name: Collect four artifacts and check the failed language stays pending
         run: |
           test "$(find "$RUNNER_TEMP/translations" -name '*.patch' | wc -l)" -eq 4
-          python3 scripts/i18n-sync.py collect "$RUNNER_TEMP/translations" --expected de,es,el,fr
-          python3 scripts/i18n-sync.py pending | python3 -c 'import json,sys; data=json.load(sys.stdin); assert data["locales"] == ["es"], data; print("Three languages collected, only es remains pending")'
+          python3 scripts/i18n-sync.py collect "$RUNNER_TEMP/translations" --expected de,es-MX,el,fr
+          python3 scripts/i18n-sync.py pending | python3 -c 'import json,sys; data=json.load(sys.stdin); assert data["locales"] == ["es-MX"], data; print("Three languages collected, only es-MX remains pending")'
   matrix:
     runs-on: ubuntu-latest
     steps:
