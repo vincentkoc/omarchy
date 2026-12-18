@@ -2,8 +2,8 @@ name: Sync translations
 
 # Keeps the 49 translations converged with English without blocking it.
 # Extraction runs without credentials and ships a patch; a trusted job
-# vets and publishes it to the i18n-sync branch; one credential-less Muse
-# runner per pending language translates; a single collect job validates
+# vets and publishes it to the i18n-sync branch. Small catalog updates share
+# a translation runner. A single collect job validates
 # everything and land merges it as one pull request. Modeled on
 # omarchy-site's translate-news workflow; keep the Muse install pin in step
 # with it.

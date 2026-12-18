@@ -46,19 +46,19 @@ def compare_runner():
                 p=subprocess.run(["bash",str(test/"shell"),*group],env={**os.environ,"PATH":str(shims)+":"+os.environ["PATH"],"COUNTER":str(countfile)},capture_output=True,text=True,check=True)
                 assertions += [l for l in p.stdout.splitlines() if l.startswith("ok - fixture ")]
             counts.append(len(countfile.read_text().splitlines()));outcomes.append(sorted(assertions))
-        assert outcomes[0]==outcomes[1] and len(outcomes[0])==337
+        assert outcomes[0]==outcomes[1] and len(outcomes[0])==337 and counts[0]>0 and counts[1]==0, counts
         print(f"Shell runner: {counts[0]} -> {counts[1]} external basename/result-code reads, same 337 files across four shards",flush=True)
 def compare_collectors():
     with tempfile.TemporaryDirectory() as temp:
         p=Path(temp);shim=p/"timeout";counter=p/"counter"
-        shim.write_text('#!/bin/bash\ncase "$(readlink /proc/$$/fd/1)" in */codex-routes-forced/*.json) echo run >> "'+str(counter)+'";; esac\nexec /usr/bin/timeout "$@"\n')
+        shim.write_text('#!/bin/bash\ncase "$(/usr/bin/readlink /proc/$$/fd/1)" in */codex-routes-forced/*.json) echo run >> "'+str(counter)+'";; esac\nexec /usr/bin/timeout "$@"\n')
         shim.chmod(0o755)
         results=[];names=[]
         for checkout in (base,proposed):
             counter.write_text("")
             el,checks=run(checkout,"agent-usage-partition-test.sh",{"PATH":str(p)+":"+str(checkout/"bin")+":"+os.environ["PATH"]})
             results.append(len(counter.read_text().splitlines()));names.append(checks)
-        assert names[0]==names[1]
+        assert names[0]==names[1] and results == [23,7], (results, names)
         print(f"Forced reread: {results[0]} -> {results[1]} collector processes, {len(names[0])} passing checks in both runs",flush=True)
 def preview():
     for v in (base,proposed):
